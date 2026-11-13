@@ -96,7 +96,7 @@ Each option was sized with the closed-form solutions and confirmed with the fini
 pip install -r requirements.txt
 python src/benchmark.py        # verification, about 10 s
 python src/press_cylinder.py   # press cylinder, about 10 s
-python src/redesign.py         # corrected design, about 20 s
+python src/redesign.py         # redesign, about 20 s
 python src/figures.py
 ```
 
@@ -106,7 +106,7 @@ python src/figures.py
 | `src/analytical.py` | Lamé, first yield, elastic-plastic and collapse solutions for the thick cylinder |
 | `src/benchmark.py` | Verification against the standard benchmark, locking comparison, Newton convergence |
 | `src/press_cylinder.py` | The press cylinder: elastic check, yield-strength sweep, autofrettage |
-| `src/redesign.py` | Corrected design options, sized analytically and confirmed by finite elements |
+| `src/redesign.py` | Redesign options, sized analytically and confirmed by finite elements |
 | `src/figures.py` | Figures 1–2 |
 
 ## Limitations of this model

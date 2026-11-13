@@ -1,4 +1,4 @@
-"""Corrected design of the press cylinder for 70 MPa, sized against yield (the usual basis for ductile steel) and
+"""Redesign of the press cylinder for 70 MPa, sized against yield (the usual basis for ductile steel) and
 confirmed with the finite element model.
 
 Criteria: (1) the bore does not yield below 1.5 x 70 MPa; (2) the cylinder does not collapse below 2 x 70 MPa.
