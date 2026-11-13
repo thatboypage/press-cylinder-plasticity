@@ -2,7 +2,7 @@
 
 For my final-year project I designed and built a 10-tonne hydraulic press. Its hydraulic cylinder (the steel tube that holds the oil at up to 70 MPa and drives the piston) was sized with hand formulas that assume the steel stays elastic. Here I came back to it with better tools: I wrote a nonlinear finite element solver from scratch, verified it against the standard plasticity benchmark, used it to find where the cylinder starts to yield and where it would give way, and then redesigned it properly against yield.
 
-**Result.** The original hand calculation underestimated the stress at the bore. If the tube were St-42 steel, as assumed in the design, the bore would start to yield at 67.5 MPa, just below the 70 MPa rating, and the tube would collapse at about 90 MPa, a margin of 1.3. A corrected design that keeps the bore elastic up to 1.5 × 70 MPa and resists collapse up to 2 × 70 MPa needs either an 18.3 mm St-42 wall or a 400 MPa steel at the original 7.57 mm wall. Autofrettage (pressurising once to 80 MPa) keeps the existing tube elastic in service, but does not raise its collapse pressure. The press itself was tested only up to 8 MPa and uses a commercial jack, so it was never close to these limits.
+**Result.** The original hand calculation underestimated the stress at the bore. For a tube of St-42, the steel specified in the design, the bore would start to yield at 67.5 MPa, just below the 70 MPa rating, and the tube would collapse at about 90 MPa, a margin of 1.3. A corrected design that keeps the bore elastic up to 1.5 × 70 MPa and resists collapse up to 2 × 70 MPa needs either an 18.3 mm St-42 wall or a 400 MPa steel at the original 7.57 mm wall. Autofrettage (pressurising once to 80 MPa) keeps the existing tube elastic in service, but does not raise its collapse pressure. The press itself was tested only up to 8 MPa and uses a commercial jack, so it was never close to these limits.
 
 ## The solver (`src/fem.py`)
 
@@ -112,5 +112,5 @@ python src/figures.py
 ## Limitations
 
 - Small strains, monotonic and proportional loading, no strain hardening, no fatigue.
-- The yield strength of the tube is assumed, because the report gives only the tensile strength.
+- The design specifies St-42 by its tensile strength (415 MPa); its yield strength is taken as 255 MPa and varied from 235 to 275 MPa.
 - The end closures, threads and seal grooves of the real cylinder are not modelled; they add local stress concentrations.

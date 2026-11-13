@@ -71,7 +71,7 @@ a3.axhline(SY, color=ORANGE, ls='--', lw=1); a3.axhline(0, color=LGRAY, lw=1)
 a3.set_xlabel('Radius (mm)'); a3.set_ylabel('Stress (MPa)'); a3.set_ylim(-80, 300)
 a3.legend(fontsize=8, frameon=False, loc='center right')
 a3.set_title('Autofrettage at 80 MPa: operation becomes fully elastic', loc='left', fontsize=10, color=INK)
-fig.text(0.01, 0.01, 'Closed-ended cylinder, bore 42.23 mm, outer diameter 57.37 mm, St-42 assumed (yield 255 MPa, perfectly plastic). '
+fig.text(0.01, 0.01, 'Closed-ended cylinder, bore 42.23 mm, outer diameter 57.37 mm, St-42 as specified (yield 255 MPa, perfectly plastic). '
          'Axisymmetric Q8 model written from scratch.', fontsize=7.5, color=INK2)
 plt.tight_layout(rect=(0, 0.04, 1, 1)); plt.savefig('figures/fig2_press_cylinder.png', dpi=160); plt.close()
 print('saved')
