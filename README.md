@@ -1,8 +1,8 @@
-# Re-checking my hydraulic press cylinder with an elastoplastic finite element solver
+# Revisiting the cylinder of my hydraulic press with an elastoplastic finite element solver
 
-For my final-year project I designed and built a 10-tonne hydraulic press. Its cylinder was sized by hand. Here I wrote a nonlinear finite element solver from scratch, verified it against the standard plasticity benchmark, and used it to re-check that cylinder: where it starts to yield, how far it is from bursting, and how autofrettage (deliberate pre-yielding) would make it safer.
+For my final-year project I designed and built a 10-tonne hydraulic press. Its hydraulic cylinder (the steel tube that holds the oil at up to 70 MPa and drives the piston) was sized with hand formulas that assume the steel stays elastic. Here I came back to it with better tools: I wrote a nonlinear finite element solver from scratch, verified it against the standard plasticity benchmark, used it to find where the cylinder starts to yield and where it would give way, and then redesigned it properly against yield.
 
-**Result.** The bore of the cylinder, if made of St-42 steel as the report assumed, reaches yield at 67.5 MPa, just below the 70 MPa working pressure; it would collapse at about 90 MPa, a margin of 1.3 rather than the intended 4. The report's hand calculation gave a hoop stress of 128.4 MPa; the Lamé formula it uses, with its own numbers, gives 236 MPa, which the finite element model confirms. Pressurising the cylinder once to 80 MPa (autofrettage) leaves compressive residual stress at the bore, and afterwards the cylinder works at 70 MPa fully elastically, with the peak stress 12% below yield.
+**Result.** The original hand calculation underestimated the stress at the bore. If the tube were St-42 steel, as assumed in the design, the bore would start to yield at 67.5 MPa, just below the 70 MPa rating, and the tube would collapse at about 90 MPa, a margin of 1.3. A corrected design that keeps the bore elastic up to 1.5 × 70 MPa and resists collapse up to 2 × 70 MPa needs either an 18.3 mm St-42 wall or a 400 MPa steel at the original 7.57 mm wall. Autofrettage (pressurising once to 80 MPa) keeps the existing tube elastic in service, but does not raise its collapse pressure. The press itself was tested only up to 8 MPa and uses a commercial jack, so it was never close to these limits.
 
 ## The solver (`src/fem.py`)
 
@@ -70,16 +70,25 @@ The finite element first-yield pressure is slightly high because yielding is det
 
 Autofrettage at about 80 MPa is a sensible choice: it stays well below the 90 MPa collapse pressure, and operation at 70 MPa then stays elastic with a peak stress 12% below yield. The wall is too thin (b/a = 1.36) for reverse yielding when the pressure is released, and the model confirms none occurs.
 
-### Re-checking the hand calculations in the report
+## Corrected design (`src/redesign.py`)
 
-| Quantity | Report | Recomputed from the report's own formula and inputs |
-|---|---|---|
-| Bore for 98 kN at 70 MPa | 42.23 mm | 42.23 mm ✔ |
-| Maximum hoop stress, Lamé | 128.4 MPa | **235.6 MPa** |
-| Wall thickness, Clavarino (allowable 103.75 MPa) | 11.64 mm | **46.8 mm** |
-| Wall thickness used (from the purchased jack) | 7.57 mm | n/a |
+Ductile steel is designed against **yield**, not tensile strength. The criteria here are:
+- the bore must not yield below 1.5 × 70 MPa;
+- the tube must not collapse below 2 × 70 MPa.
 
-The press itself uses a commercial 10-tonne jack rated at 70 MPa, whose tube steel is almost certainly stronger than St-42. So this is a check of the design calculation, not a claim that the press is unsafe. The lesson: a factor of safety of 4 on tensile strength cannot be met at 70 MPa with this wall. Either the wall must be several times thicker, or the cylinder needs a higher-strength steel, ideally with autofrettage.
+Each option was sized with the closed-form solutions and confirmed with the finite element model (`results/redesign.csv`):
+
+| Option | Steel yield (MPa) | Wall (mm) | Outer diameter (mm) | First yield, FE (MPa) | Collapse, FE (MPa) | Yield margin | Collapse margin |
+|---|---|---|---|---|---|---|---|
+| As built | 255 | 7.57 | 57.4 | 68.1 | 90.1 | 0.97 | 1.29 |
+| **A: thicker St-42 wall** | 255 | **18.3** | 78.9 | 106.7 | 183.7 | 1.52 | 2.62 |
+| A sized for collapse only | 255 | 12.9 | 67.9 | 91.1 | 139.9 | 1.30 ✗ | 2.00 |
+| **B: stronger steel, same wall** | **400** | 7.57 | 57.4 | 106.6 | 141.4 | 1.52 | 2.02 |
+| C: St-42, same wall, autofrettage at 80 MPa | 255 | 7.57 | 57.4 | 80.3 | 90.1 | 1.15 | 1.29 |
+
+- **Option B is how commercial jacks are built:** a thin wall of a strong steel, which keeps the cylinder light and compact.
+- **Option A works with the original material,** but more than doubles the wall.
+- **Autofrettage (C)** stops the tube yielding at its working pressure. It does not make the tube harder to burst, so it complements a stronger steel rather than replacing it.
 
 ## Reproduce
 
@@ -87,6 +96,7 @@ The press itself uses a commercial 10-tonne jack rated at 70 MPa, whose tube ste
 pip install -r requirements.txt
 python src/benchmark.py        # verification, about 10 s
 python src/press_cylinder.py   # press cylinder, about 10 s
+python src/redesign.py         # corrected design, about 20 s
 python src/figures.py
 ```
 
@@ -96,6 +106,7 @@ python src/figures.py
 | `src/analytical.py` | Lamé, first yield, elastic-plastic and collapse solutions for the thick cylinder |
 | `src/benchmark.py` | Verification against the standard benchmark, locking comparison, Newton convergence |
 | `src/press_cylinder.py` | The press cylinder: elastic check, yield-strength sweep, autofrettage |
+| `src/redesign.py` | Corrected design options, sized analytically and confirmed by finite elements |
 | `src/figures.py` | Figures 1–2 |
 
 ## Limitations

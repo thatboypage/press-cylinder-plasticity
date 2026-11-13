@@ -23,9 +23,10 @@ a, b = DI / 2, DO / 2
 E, NU, SY = 210e3, 0.3, 255.0
 
 
-def build(sy, nr=32, H=0.0):
-    h = (b - a) / 4
-    X, el, S, T = quad_mesh(nr, 1, lambda s, t: (a + (b - a) * s, h * t), 'Q8')
+def build(sy, nr=32, H=0.0, bo=None):
+    bo = b if bo is None else bo
+    h = (bo - a) / 4
+    X, el, S, T = quad_mesh(nr, 1, lambda s, t: (a + (bo - a) * s, h * t), 'Q8')
     dm = np.arange(2 * len(X)).reshape(-1, 2)
     top = np.isclose(T, 1)
     dm[top, 1] = dm[top, 1][0]                                   # plane top: one shared axial unknown
@@ -68,8 +69,7 @@ def main():
     ar, at, az = an.lame(np.array([rb]), P_WORK, a, b)
     out['elastic_at_70MPa'] = dict(fe_hoop_near_bore=st, lame_hoop_near_bore=float(at[0]), fe_axial=sz, lame_axial=float(az[0]),
                                    lame_hoop_at_bore=float(an.lame(np.array([a]), P_WORK, a, b)[1][0]),
-                                   lame_von_mises_at_bore=float(np.sqrt(3) * P_WORK * b ** 2 / (b ** 2 - a ** 2)),
-                                   report_hoop_value=128.4)
+                                   lame_von_mises_at_bore=float(np.sqrt(3) * P_WORK * b ** 2 / (b ** 2 - a ** 2)))
     r_el, s_el = profile(m)
 
     # 2) elastic-plastic response for the assumed yield strength: first yield, plastic zone at 70 MPa, collapse
