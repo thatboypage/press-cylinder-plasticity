@@ -6,7 +6,7 @@ For my final-year project I designed and built a 10-tonne hydraulic press. Its h
 
 ## The solver (`src/fem.py`)
 
-Written in NumPy and SciPy, about 250 lines, no finite element library:
+Written in NumPy and SciPy, about 200 lines, no finite element library:
 
 - **Small-strain von Mises plasticity** with linear isotropic hardening; **radial return mapping** (implicit backward Euler) and the **consistent elastoplastic tangent**.
 - **Global Newton–Raphson** with load stepping, which converges quadratically because the tangent is consistent.
@@ -29,8 +29,8 @@ This is the standard thick-cylinder problem used to test plasticity codes: plane
 | Q4, full integration | 16 × 8 | **120.0** | 0.7% |
 
 - **Q8 reproduces the analytical pressure–expansion curve and stops exactly at the limit pressure**, 2σy/√3 · ln(b/a) = 192.1 MPa: beyond it the stiffness matrix becomes singular, as it should for a collapse mechanism.
-- **The Q4 element with full integration locks.** It keeps carrying load up to 20% above the true limit, because it cannot represent the incompressible plastic flow. This is why element choice matters in plasticity.
-- **Newton converges quadratically**: relative residuals of 10⁻², 10⁻⁴, 10⁻⁸ and 10⁻¹⁴ at 90% of the limit load, which confirms the consistent tangent.
+- **The Q4 element with full integration locks.** It was still carrying load at 120% of the true limit, where the test stopped, because it cannot represent the incompressible plastic flow. This is why element choice matters in plasticity.
+- **Newton converges quadratically**: at 90% of the limit load the relative residuals are 1×10⁻², 2×10⁻², 3×10⁻⁴, 8×10⁻⁹ and 4×10⁻¹⁴. Once close to the solution, the number of correct digits roughly doubles each step, which confirms the consistent tangent.
 - The small remaining differences (≤1%) come from the analytical solution, which assumes plastic incompressibility.
 
 ## The press cylinder (`src/press_cylinder.py`)
@@ -46,7 +46,7 @@ The report does not give a yield strength. St-42 lies between S235 and S275, so 
 
 ![Press cylinder](figures/fig2_press_cylinder.png)
 
-**Elastic check at 70 MPa.** The finite element hoop and axial stresses match Lamé's solution to eight significant figures. At the bore:
+**Elastic check at 70 MPa.** The finite element hoop and axial stresses match Lamé's solution to at least seven significant figures. At the bore:
 - hoop stress 235.6 MPa, axial 82.8 MPa, radial −70 MPa;
 - von Mises stress 264.6 MPa, which is above a 255 MPa yield.
 
